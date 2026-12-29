@@ -30,11 +30,27 @@ st.set_page_config(page_title="AI Research Assistant", page_icon="📄")
 st.title("📄 AI Research Assistant")
 st.write("Ask a question about the research papers you've loaded. Answers are grounded in the actual paper text.")
 
-# ----- GET API KEY FROM USER (kept in memory only, never saved to a file) -----
-groq_api_key = st.sidebar.text_input("Enter your Groq API key", type="password")
+def get_secret(key: str):
+    """Read a secret from Streamlit Secrets (for public deployment) or environment variables."""
+    try:
+        if key in st.secrets:
+            return st.secrets[key]
+    except Exception:
+        pass
+    return os.environ.get(key)
+
+
+# ----- API KEY (uses Streamlit Secrets / env var for public demo; falls back to sidebar input) -----
+groq_api_key = get_secret("GROQ_API_KEY")
 
 if not groq_api_key:
-    st.info("Enter your free Groq API key in the sidebar to get started. Get one at console.groq.com")
+    groq_api_key = st.sidebar.text_input("Enter your Groq API key", type="password")
+
+if not groq_api_key:
+    st.info(
+        "Enter your free Groq API key in the sidebar to get started (console.groq.com), "
+        "or configure GROQ_API_KEY in Streamlit Secrets for public access."
+    )
     st.stop()
 
 os.environ["GROQ_API_KEY"] = groq_api_key
